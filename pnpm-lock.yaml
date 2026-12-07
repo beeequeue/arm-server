@@ -207,8 +207,8 @@ importers:
         specifier: 10.15.0
         version: 10.15.0
       evlog:
-        specifier: 2.35.1
-        version: 2.35.1(h3@2.0.8)(vite@8.3.7)
+        specifier: 2.38.0
+        version: 2.38.0(h3@2.0.8)(vite@8.3.7)
       h3:
         specifier: 2.0.8
         version: 2.0.8
@@ -1365,27 +1365,27 @@ packages:
     resolution: {integrity: sha512-kVscqXk4OCp68SZ0dkgEKVi6/8ij300KBWTJq32P/dYeWTSwK41WyTxalN1eRmA5Z9UU/LX9D7FWSmV9SAYx6g==}
     engines: {node: '>=0.10.0'}
 
-  evlog@2.35.1:
-    resolution: {integrity: sha512-/iA9tkG1O0O9YOHKHi6K5b7bNC53yrhBDTZ2wqMymHsj3+QhxFOsn5kP12ngPxNwUESSll5lkvU+bYVPaV0tgQ==}
+  evlog@2.38.0:
+    resolution: {integrity: sha512-FD/pMr/yfSUfSQZ51EbV5lxFR+XjjUFcGe/NCqkdCCGQgHc0vsi/mccBE7MsH1wOU2qTGqAh/BVRmaIiuw+4og==}
     engines: {node: '>=18.0.0'}
     hasBin: true
     peerDependencies:
       '@nestjs/common': '>=11.2.8'
       '@nestjs/core': '>=11.2.8'
-      '@nuxt/kit': ^4.6.3
-      '@orpc/server': '>=1.16.1'
+      '@nuxt/kit': ^4.6.4
+      '@orpc/server': '>=1.16.2'
       '@tanstack/start-client-core': ^1.170.39
       ai: '>=6.0.168 <8.0.0'
-      effect: ^4.1.1
-      elysia: '>=1.4.30'
+      effect: ^4.1.2
+      elysia: '>=1.4.31'
       eve: '>=0.30.0'
       express: '>=5.3.0'
-      fastify: '>=5.12.7'
+      fastify: '>=5.12.8'
       h3: ^1.15.11
-      hono: '>=4.13.14'
-      next: '>=16.4.3'
-      nitro: '>=3.0.260311-beta <4.0.0-0 || >=3.0.261029-rc <4.0.0-0'
-      nitropack: ^2.13.5
+      hono: '>=4.13.17'
+      next: '>=16.4.5'
+      nitro: '>=3.0.0-0 <4.0.0-0 || >=3.0.260311-beta <4.0.0-0 || >=3.0.261029-rc <4.0.0-0 || >=3.0.261103-rc <4.0.0-0'
+      nitropack: ^2.13.6
       ofetch: ^1.5.1
       react: '>=19.3.1'
       react-router: '>=7.18.5'
@@ -3174,7 +3174,7 @@ snapshots:
 
   esutils@2.0.3: {}
 
-  evlog@2.35.1(h3@2.0.8)(vite@8.3.7):
+  evlog@2.38.0(h3@2.0.8)(vite@8.3.7):
     optionalDependencies:
       h3: 2.0.8
       vite: 8.3.7(@types/node@26.6.6)(yaml@2.9.1)
