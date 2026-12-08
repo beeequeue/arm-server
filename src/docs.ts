@@ -15,7 +15,7 @@ docsRoutes.get("/", async (event) => {
 	if (docsHtml != null) {
 		if (handleCacheHeaders(event, { maxAge: CacheTimes.DAY })) return
 
-		return html(docsHtml)
+		return html(raw(docsHtml))
 	}
 
 	docsHtml = existsSync(filePath) ? await readFile(filePath, "utf8") : null
@@ -25,6 +25,6 @@ docsRoutes.get("/", async (event) => {
 	} else {
 		if (handleCacheHeaders(event, { maxAge: CacheTimes.DAY })) return
 
-		return html(docsHtml)
+		return html(raw(docsHtml))
 	}
 })
