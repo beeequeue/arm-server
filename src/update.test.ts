@@ -14,7 +14,6 @@ beforeEach(() => {
 
 afterEach(async () => {
 	mocker.clearAll()
-	vi.resetAllMocks()
 	await db.deleteFrom("relations").execute()
 })
 

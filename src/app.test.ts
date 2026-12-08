@@ -21,7 +21,6 @@ beforeAll(() => {
 })
 
 afterAll(async () => {
-	vi.unstubAllEnvs()
 	await db.destroy()
 })
 
