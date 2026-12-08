@@ -20,6 +20,7 @@ export const singularItemInputSchema = v.pipe(
 		}),
 	),
 	v.check(
+		// oxlint-disable-next-line typescript/no-unnecessary-condition - just to be safe
 		(value) => Object.values(value).some((id) => id != null),
 		"At least one ID must be provided",
 	),

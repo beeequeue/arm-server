@@ -96,10 +96,10 @@ export const createErrorJson = (event: H3Event, input: HTTPError) => {
 		code?: "FST_ERR_VALIDATION"
 		details?: FlatErrors<never>
 	} = {
-		message: input.message ?? "An error occurred.",
+		message: input.message || "An error occurred.",
 	}
 
-	if (input.status === 400 && "issues" in ((input?.data as ValiError<never>) ?? {})) {
+	if (input.status === 400 && "issues" in ((input.data as ValiError<never> | null) ?? {})) {
 		body.code = "FST_ERR_VALIDATION"
 		body.message = "Validation error"
 		body.details = flatten((input.data as ValiError<never>).issues)

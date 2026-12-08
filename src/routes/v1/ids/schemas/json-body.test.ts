@@ -45,10 +45,12 @@ describe("schema", () => {
 	it.each(inputs)("%o = %s", (input, expected) => {
 		const result = safeParse(bodyInputSchema, input)
 
+		// oxlint-disable vitest/no-conditional-expect
 		if (expected) {
 			expect(result.issues?.[0]).not.toBeDefined()
 		} else {
 			expect(result.issues?.length ?? 0).toBeGreaterThanOrEqual(1)
 		}
+		// oxlint-enable vitest/no-conditional-expect
 	})
 })

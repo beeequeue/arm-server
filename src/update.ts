@@ -47,6 +47,7 @@ const fetchDatabase = async (): Promise<AnimeListsSchema | null> => {
 			cause: response,
 		})
 
+		// oxlint-disable-next-line no-console
 		console.error(error)
 
 		return null
@@ -61,6 +62,7 @@ const handleBadValues = <T extends string | number | undefined>(
 	value: T | (typeof badValues)[number],
 ): T | undefined => {
 	if (typeof value === "string" && (badValues.includes(value as never) || value.includes(","))) {
+		// oxlint-disable-next-line no-undefined
 		return undefined
 	}
 
@@ -134,6 +136,7 @@ export const updateRelations = async () => {
 	log.info("update", "Formatting entries...")
 	const formattedEntries = data
 		.map(formatEntry)
+		// oxlint-disable-next-line typescript/no-unnecessary-condition - just to be safe
 		.filter((entry) => Object.values(entry).some((value) => value != null))
 	log.info("update", `Formatted entries. ${formattedEntries.length} remain.`)
 
@@ -159,6 +162,7 @@ export const updateRelations = async () => {
 			const chunk = goodEntries.slice(i, i + chunkSize)
 			for (const entry of chunk) {
 				try {
+					// oxlint-disable-next-line no-await-in-loop
 					await trx.insertInto("relations").values(entry).execute()
 				} catch (error) {
 					throw new Error(`Inserting row failed.\n${JSON.stringify(entry, null, 2)}`, {

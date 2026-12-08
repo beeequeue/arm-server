@@ -25,9 +25,9 @@ export const updateBasedOnManualRules = async () => {
 		}
 
 		if (badRelation[toSourceKey] === toIdNum) {
-			return console.warn(
-				`${from}:${to as string} has been fixed, can be removed from manual rules.`,
-			)
+			// oxlint-disable-next-line no-console
+			console.warn(`${from}:${to as string} has been fixed, can be removed from manual rules.`)
+			return
 		}
 
 		try {
@@ -43,6 +43,7 @@ export const updateBasedOnManualRules = async () => {
 					.execute()
 			})
 		} catch (error) {
+			// oxlint-disable-next-line no-console
 			console.error(error)
 		}
 	})

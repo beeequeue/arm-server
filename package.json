@@ -6,12 +6,8 @@
 	"private": true,
 	"license": "AGPL-3.0-only",
 	"homepage": "https://arm.haglund.dev/docs",
-	"packageManager": "pnpm@12.14.0",
 	"engines": {
 		"node": "^26"
-	},
-	"simple-git-hooks": {
-		"pre-commit": "node_modules/.bin/nano-staged"
 	},
 	"nano-staged": {
 		"*.{js,cjs,mjs,ts,cts,mts,json,json5,yaml}": [
@@ -21,38 +17,38 @@
 	"scripts": {
 		"build": "tsdown",
 		"dev": "node --env-file-if-exists=.env --watch src/index.ts",
-		"docs": "pnpm --package=@redocly/cli dlx redocly build-docs docs/openapi.yaml",
+		"docs": "upx --package=@redocly/cli redocly build-docs docs/openapi.yaml",
 		"docker:build": "docker build . --tag arm-server",
 		"docker:start": "pnpm --silent docker:build; pnpm --silent docker:run",
 		"docker:run": "docker run -it --rm --name arm -p 3000:3000 arm-server",
 		"fetch-data": "node bin/update.ts --exit",
-		"lint": "eslint --flag unstable_native_nodejs_ts_config",
+		"lint": "oxlint",
 		"lint:fmt": "oxfmt --check",
 		"start": "node dist/index.mjs",
 		"test": "vitest",
-		"typecheck": "tsc",
-		"prepare": "simple-git-hooks"
+		"lint-staged:setup": "node --run  lint-staged:setup:1 && node --run lint-staged:setup:2",
+		"lint-staged:setup:1": "git config set hook.\"lint-staged\".event pre-commit",
+		"lint-staged:setup:2": "git config set hook.\"lint-staged\".command \"node node_modules/lint-staged/bin/lint-staged.js\""
 	},
 	"devDependencies": {
-		"@antfu/eslint-config": "10.0.0",
+		"@e18e/eslint-plugin": "0.8.1",
 		"@tsconfig/node26": "26.0.2",
 		"@tsconfig/strictest": "2.0.9",
 		"@types/json-schema": "7.0.15",
-		"@types/node": "26.6.6",
-		"@vitest/coverage-v8": "5.1.0",
+		"@types/node": "26.6.11",
+		"@vitest/coverage-v8": "5.2.0-beta.1",
 		"db0": "0.4.2",
-		"eslint": "10.15.0",
-		"evlog": "2.35.1",
+		"evlog": "2.38.1",
 		"h3": "2.0.8",
-		"kysely": "0.29.8",
+		"kysely": "0.29.9",
 		"mentoss": "0.13.0",
 		"nano-staged": "1.0.2",
-		"oxfmt": "0.78.0",
-		"simple-git-hooks": "2.14.0",
+		"oxfmt": "0.82.0",
+		"oxlint": "1.97.0",
 		"tsdown": "0.23.7",
-		"typescript": "6.0.3",
+		"tsrs": "7.1.0-rc.1",
 		"valibot": "1.5.0",
-		"vitest": "5.1.0",
+		"vitest": "5.2.0-beta.1",
 		"xior": "0.8.5"
 	}
 }

@@ -48,10 +48,13 @@ export const createApp = () =>
 		})
 
 		// This makes sure we return "null" instead of an empty response when trying to return a null body
+		// for backwards compat with the fastify-based implementation
 		.use(
+			// oxlint-disable-next-line typescript/consistent-return
 			async (event, next) => {
 				const body = await next()
 
+				// oxlint-disable-next-line eqeqeq
 				if (body === null) {
 					event.res.headers.set("Content-Type", "application/json")
 					return "null"

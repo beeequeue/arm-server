@@ -5,7 +5,9 @@ import { db, Source } from "../../db/db.ts"
 
 import { includeSchema } from "./include.ts"
 
-const handlerFn = vi.fn((_event: H3EventContext) => ({ message: "ok" }))
+const handlerFn = vi.fn<(event: H3EventContext) => Record<string, string>>(() => ({
+	message: "ok",
+}))
 const app = new H3().get("/test", async (event) => {
 	await getValidatedQuery(event, includeSchema)
 
