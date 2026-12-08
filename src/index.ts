@@ -9,7 +9,14 @@ const { NODE_ENV, PORT } = config
 
 // Note: Migrations are handled separately and not through Kysely
 
-const runUpdateScript = async () => updateRelations()
+const runUpdateScript = async () => {
+	try {
+		await updateRelations()
+	} catch {
+		// `updateRelations` already logged the failure and emitted it as an error wide event.
+		// A failed job must not take the server down with it.
+	}
+}
 
 // Create the app first so evlog is initialized before the update job logs.
 const app = createApp()

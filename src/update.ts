@@ -1,4 +1,4 @@
-import { createRequestLogger, type RequestLogger } from "evlog"
+import { createLogger, type RequestLogger } from "evlog"
 import xior, { type XiorError } from "xior"
 import errorRetryPlugin from "xior/plugins/error-retry"
 
@@ -121,7 +121,8 @@ export const formatEntry = (entry: AnimeListsSchema[number]): Relation => {
 }
 
 export const updateRelations = async () => {
-	const log = createRequestLogger({ operation: "update" })
+	// A job, not a request: `createLogger` is the evlog idiom for non-HTTP work.
+	const log = createLogger({ operation: "update" })
 
 	try {
 		log.debug(`Using ${config.NODE_ENV} database configuration...`)
@@ -194,9 +195,9 @@ export const updateRelations = async () => {
 		throw error
 	} finally {
 		log.emit()
-	}
 
-	if (process.argv.includes("--exit")) {
-		await db.destroy()
+		if (process.argv.includes("--exit")) {
+			await db.destroy()
+		}
 	}
 }
