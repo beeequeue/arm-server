@@ -8,7 +8,7 @@ export const includeSchema = v.object({
 	include: v.optional(
 		v.pipe(
 			v.string(),
-			v.regex(/^[\-a-z,]+$/, "Invalid `include` query"),
+			v.regex(/^[-a-z,]+$/, "Invalid `include` query"),
 			v.transform((value) => value.split(",")),
 			v.transform((sources) => (sources.length > 1 ? [...new Set(sources)] : sources)),
 			v.minLength(1),

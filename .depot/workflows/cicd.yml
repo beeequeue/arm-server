@@ -51,8 +51,6 @@ jobs:
             env:
               NODE_ENV: test
             run: node --run test
-          - name: typecheck
-            run: node --run typecheck
 
   docker-build:
     if: ${{ github.ref != 'refs/heads/main' }}

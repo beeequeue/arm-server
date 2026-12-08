@@ -29,6 +29,7 @@ const createRelations = async <N extends number>(
 
 	// Insert each relation
 	for (const relation of relations) {
+		// oxlint-disable-next-line no-await-in-loop
 		await db.insertInto("relations").values(relation).execute()
 	}
 
@@ -111,20 +112,6 @@ describe("query params", () => {
 
 describe("json body", () => {
 	describe("object input", () => {
-		it.skip("gET fails with json body", async () => {
-			const relations = await createRelations(4)
-
-			const response = await app.request("/api/v2/ids", {
-				body: JSON.stringify({
-					[Source.AniDB]: relations[0].anidb,
-				}),
-			})
-
-			await expect(response.json()).resolves.toMatchSnapshot()
-			expect(response.status).toBe(400)
-			expect(response.headers.get("content-type")).toContain("application/json")
-		})
-
 		it("fetches a single relation", async () => {
 			const relations = await createRelations(4)
 

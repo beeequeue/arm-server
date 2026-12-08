@@ -3,14 +3,15 @@ import { describe, expect, test } from "vitest"
 
 import { db, Source, type SourceValue } from "../../db/db.ts"
 
+const prefixify = <S extends SourceValue, T extends string | number>(source: S, input: T) =>
+	source === "imdb" ? (`tt${input}` as const) : input
+
 export const testIncludeQueryParam = (
 	app: H3,
 	path: string,
 	source: SourceValue = Source.AniList,
 ) => {
 	const arrayify = <T>(data: T) => (source !== Source.AniList ? [data] : data)
-	const prefixify = <S extends SourceValue, T extends string | number>(source: S, input: T) =>
-		source === "imdb" ? (`tt${input}` as const) : input
 
 	describe("?include", () => {
 		test("single source", async () => {

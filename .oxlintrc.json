@@ -1,0 +1,67 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"options": {
+		"typeAware": true,
+		"typeCheck": true,
+		"reportUnusedDisableDirectives": "error",
+		"respectEslintDisableDirectives": false
+	},
+	"settings": {
+		"vitest": {
+			"typecheck": true
+		}
+	},
+	"env": {
+		"node": true
+	},
+	"plugins": [
+		"eslint",
+		"import",
+		"jsdoc",
+		"node",
+		"oxc",
+		"promise",
+		"typescript",
+		"unicorn",
+		"vitest"
+	],
+	"jsPlugins": ["@e18e/eslint-plugin"],
+	"categories": {
+		"correctness": "error",
+		"perf": "error",
+		"suspicious": "error",
+		"nursery": "warn"
+	},
+	"rules": {
+		"import/consistent-type-specifier-style": ["error", "prefer-top-level-if-only-type-imports"],
+		"typescript/consistent-type-imports": [
+			"error",
+			{ "fixStyle": "inline-type-imports", "disallowTypeAnnotations": false }
+		],
+
+		"eqeqeq": ["error", "always", { "null": "never" }],
+		"no-undefined": "error",
+		"no-console": "warn",
+		"no-shadow": "off",
+		"typescript/no-redundant-type-constituents": "off",
+		"typescript/no-unsafe-type-assertion": "off",
+		"typescript/no-unnecessary-type-parameters": "off",
+
+		"e18e/ban-dependencies": "error",
+		"e18e/prefer-array-at": "error",
+		"e18e/prefer-array-fill": "error",
+		"e18e/prefer-array-from-map": "error",
+		"e18e/prefer-array-some": "error",
+		"e18e/prefer-array-to-reversed": "error",
+		"e18e/prefer-array-to-sorted": "error",
+		"e18e/prefer-array-to-spliced": "error",
+		"e18e/prefer-date-now": "error",
+		"e18e/prefer-includes": "error",
+		"e18e/prefer-nullish-coalescing": "error",
+		"e18e/prefer-object-has-own": "error",
+		"e18e/prefer-regex-test": "error",
+		"e18e/prefer-spread-syntax": "error",
+		"e18e/prefer-timer-args": "error",
+		"e18e/prefer-url-canparse": "error"
+	}
+}
