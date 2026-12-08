@@ -1,2 +1,3 @@
 [tools]
 node = "26"
+"npm:upm" = "1.5.1"

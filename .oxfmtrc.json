@@ -1,13 +1,12 @@
 {
 	"$schema": "./node_modules/oxfmt/configuration_schema.json",
-	"printWidth": 100,
+	"ignorePatterns": ["**/generated/**"],
 	"useTabs": true,
 	"semi": false,
 	"sortImports": {
 		"type": "natural",
-		"internalPattern": ["#/"],
+		"internalPattern": ["#/", "@/", "~/", "~~/"],
 		"groups": ["builtin", "external", "internal", "parent", "sibling", "index", "unknown"]
 	},
-	"experimentalSortPackageJson": false,
-	"ignorePatterns": ["pnpm-lock.yaml", "**/generated/**"]
+	"sortPackageJson": false
 }
