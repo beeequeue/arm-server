@@ -1,3 +1,4 @@
+import { useLogger } from "evlog"
 import { getValidatedQuery, H3, handleCacheHeaders, readValidatedBody } from "h3"
 
 import { db, type Relation, type SourceValue } from "../../../db/db.ts"
@@ -12,7 +13,7 @@ export const v2Routes = new H3()
 		const query = await getValidatedQuery(event, queryInputSchema)
 		const selectFields = buildSelectFromInclude(query.include)
 
-		event.context.logger.set({ query })
+		useLogger(event).set({ query })
 
 		const data = await db
 			.selectFrom("relations")
@@ -30,7 +31,7 @@ export const v2Routes = new H3()
 		const input = await readValidatedBody(event, bodyInputSchema)
 		const query = await getValidatedQuery(event, includeSchema)
 
-		event.context.logger.set({ query })
+		useLogger(event).set({ query })
 
 		const selectFields = buildSelectFromInclude(query.include)
 

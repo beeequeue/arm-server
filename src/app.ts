@@ -1,7 +1,7 @@
 import { H3, type H3Event, handleCacheHeaders, handleCors, type HTTPError, redirect } from "h3"
 
 import { docsRoutes } from "./docs.ts"
-import { evlog } from "./plugins/evlog.ts"
+import { evlog, loggerOptions } from "./plugins/evlog.ts"
 import { v1Routes } from "./routes/v1/ids/handler.ts"
 import { v2Routes } from "./routes/v2/ids/handler.ts"
 import { specialRoutes } from "./routes/v2/special/handler.ts"
@@ -27,7 +27,7 @@ export const createApp = () =>
 		},
 	})
 
-		.register(evlog({}))
+		.register(evlog(loggerOptions))
 
 		.use(async (event, next) => {
 			const response = handleCors(event, {

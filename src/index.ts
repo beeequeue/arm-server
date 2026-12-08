@@ -11,14 +11,15 @@ const { NODE_ENV, PORT } = config
 
 const runUpdateScript = async () => updateRelations()
 
+// Create the app first so evlog is initialized before the update job logs.
+const app = createApp()
+
 if (NODE_ENV === Environment.Prod) {
 	void runUpdateScript()
 
 	// eslint-disable-next-line ts/no-misused-promises
 	setInterval(runUpdateScript, 1000 * 60 * 60 * 24)
 }
-
-const app = createApp()
 
 await migrator.migrateToLatest()
 
