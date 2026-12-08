@@ -50,7 +50,7 @@ export const createApp = () =>
 				return
 			}
 
-			return redirect(process.env.HOMEPAGE!, 301)
+			return redirect(process.env.HOMEPAGE ?? "/docs", 303)
 		})
 
 		// This makes sure we return "null" instead of an empty response when trying to return a null body
