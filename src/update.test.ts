@@ -1,5 +1,5 @@
 import { FetchMocker, MockServer } from "mentoss"
-import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest"
+import { afterAll, afterEach, beforeEach, expect, it } from "vitest"
 
 import { db, type Relation, Source, type SourceValue } from "./db/db.ts"
 import { type AnimeListsSchema, formatEntry, removeDuplicates, updateRelations } from "./update.ts"
