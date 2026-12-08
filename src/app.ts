@@ -1,4 +1,4 @@
-import { H3, handleCacheHeaders, handleCors, redirect } from "h3"
+import { H3, type H3Event, handleCacheHeaders, handleCors, type HTTPError, redirect } from "h3"
 
 import { docsRoutes } from "./docs.ts"
 import { evlog } from "./plugins/evlog.ts"
@@ -7,19 +7,23 @@ import { v2Routes } from "./routes/v2/ids/handler.ts"
 import { specialRoutes } from "./routes/v2/special/handler.ts"
 import { CacheTimes, createErrorJson } from "./utils.ts"
 
+const handleError = (error: HTTPError, event: H3Event) => {
+	/* c8 ignore next 4 */
+	if (!error.unhandled && event.req.method === "GET") {
+		if (handleCacheHeaders(event, { maxAge: CacheTimes.WEEK })) {
+			return
+		}
+	}
+
+	return createErrorJson(event, error)
+}
+
 export const createApp = () =>
 	new H3({
-		onError: (error, event) => {
-			/* c8 ignore next 4 */
-			if (!error.unhandled) {
-				if (event.req.method === "GET") {
-					handleCacheHeaders(event, { maxAge: CacheTimes.WEEK })
-				}
-
-				return createErrorJson(event, error)
-			}
-
-			return createErrorJson(event, error)
+		// H3 uses the original error if the hook returns undefined.
+		onError: (error, event) => handleError(error, event) ?? "",
+		onResponse: (response) => {
+			if (response.status === 304) response.headers.delete("content-length")
 		},
 	})
 
@@ -42,15 +46,16 @@ export const createApp = () =>
 		.mount("/docs", docsRoutes)
 
 		.get("/", (event) => {
-			handleCacheHeaders(event, { maxAge: CacheTimes.WEEK * 4 })
+			if (handleCacheHeaders(event, { maxAge: CacheTimes.WEEK * 4 })) {
+				return
+			}
 
-			return redirect(process.env.HOMEPAGE!, 301)
+			return redirect(process.env.HOMEPAGE ?? "/docs", 303)
 		})
 
 		// This makes sure we return "null" instead of an empty response when trying to return a null body
 		// for backwards compat with the fastify-based implementation
 		.use(
-			// oxlint-disable-next-line typescript/consistent-return
 			async (event, next) => {
 				const body = await next()
 

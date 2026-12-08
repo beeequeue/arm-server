@@ -19,7 +19,9 @@ export const specialRoutes = new H3()
 			.where(Source.IMDB, "=", query.id)
 			.execute()
 
-		handleCacheHeaders(event, { maxAge: CacheTimes.SIX_HOURS })
+		if (handleCacheHeaders(event, { maxAge: CacheTimes.SIX_HOURS })) {
+			return
+		}
 
 		return data
 	})
@@ -35,7 +37,9 @@ export const specialRoutes = new H3()
 			.where(Source.TheMovieDB, "=", query.id)
 			.execute()
 
-		handleCacheHeaders(event, { maxAge: CacheTimes.SIX_HOURS })
+		if (handleCacheHeaders(event, { maxAge: CacheTimes.SIX_HOURS })) {
+			return
+		}
 
 		return data
 	})
@@ -51,7 +55,9 @@ export const specialRoutes = new H3()
 			.where(Source.TheTVDB, "=", query.id)
 			.execute()
 
-		handleCacheHeaders(event, { maxAge: CacheTimes.SIX_HOURS })
+		if (handleCacheHeaders(event, { maxAge: CacheTimes.SIX_HOURS })) {
+			return
+		}
 
 		return data
 	})

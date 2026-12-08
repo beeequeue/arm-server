@@ -7,6 +7,11 @@ export default defineConfig(async ({ command }) => ({
 		experimental: { viteModuleRunner: false },
 		setupFiles: ["./vitest.setup.ts"],
 
+		restoreMocks: true,
+		clearMocks: true,
+		unstubEnvs: true,
+		unstubGlobals: true,
+
 		env: {
 			NODE_ENV: "test",
 		},
