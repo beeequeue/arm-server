@@ -9,9 +9,6 @@
 	"engines": {
 		"node": "^26"
 	},
-	"simple-git-hooks": {
-		"pre-commit": "node_modules/.bin/nano-staged"
-	},
 	"nano-staged": {
 		"*.{js,cjs,mjs,ts,cts,mts,json,json5,yaml}": [
 			"oxfmt --no-error-on-unmatched-pattern"
@@ -30,7 +27,9 @@
 		"start": "node dist/index.mjs",
 		"test": "vitest",
 		"typecheck": "tsc",
-		"prepare": "simple-git-hooks"
+		"lint-staged:setup": "node --run  lint-staged:setup:1 && node --run lint-staged:setup:2",
+		"lint-staged:setup:1": "git config set hook.\"lint-staged\".event pre-commit",
+		"lint-staged:setup:2": "git config set hook.\"lint-staged\".command \"node node_modules/lint-staged/bin/lint-staged.js\""
 	},
 	"devDependencies": {
 		"@antfu/eslint-config": "10.0.0",
@@ -47,7 +46,6 @@
 		"mentoss": "0.13.0",
 		"nano-staged": "1.0.2",
 		"oxfmt": "0.78.0",
-		"simple-git-hooks": "2.14.0",
 		"tsdown": "0.23.7",
 		"typescript": "6.0.3",
 		"valibot": "1.5.0",
