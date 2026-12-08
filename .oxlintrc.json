@@ -43,6 +43,7 @@
 		"no-undefined": "error",
 		"no-console": "warn",
 		"no-shadow": "off",
+		"typescript/consistent-return": "off",
 		"typescript/no-redundant-type-constituents": "off",
 		"typescript/no-unsafe-type-assertion": "off",
 		"typescript/no-unnecessary-type-parameters": "off",

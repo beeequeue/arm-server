@@ -20,7 +20,9 @@ export const v2Routes = new H3()
 			.where(query.source as keyof Relation, "=", query.id)
 			.executeTakeFirst()
 
-		handleCacheHeaders(event, { maxAge: CacheTimes.SIX_HOURS })
+		if (handleCacheHeaders(event, { maxAge: CacheTimes.SIX_HOURS })) {
+			return
+		}
 
 		return data ?? null
 	})
