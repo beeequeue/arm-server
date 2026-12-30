@@ -1,3 +1,4 @@
+import { useLogger } from "evlog"
 import { getValidatedQuery, H3, handleCacheHeaders } from "h3"
 
 import { db, Source } from "../../../db/db.ts"
@@ -11,7 +12,7 @@ export const specialRoutes = new H3()
 		const query = await getValidatedQuery(event, specialImdbInputSchema)
 		const selectFields = buildSelectFromInclude(query.include)
 
-		event.context.logger.set({ query })
+		useLogger(event).set({ query })
 
 		const data = await db
 			.selectFrom("relations")
@@ -29,7 +30,7 @@ export const specialRoutes = new H3()
 		const query = await getValidatedQuery(event, specialInputSchema)
 		const selectFields = buildSelectFromInclude(query.include)
 
-		event.context.logger.set({ query })
+		useLogger(event).set({ query })
 
 		const data = await db
 			.selectFrom("relations")
@@ -47,7 +48,7 @@ export const specialRoutes = new H3()
 		const query = await getValidatedQuery(event, specialInputSchema)
 		const selectFields = buildSelectFromInclude(query.include)
 
-		event.context.logger.set({ query })
+		useLogger(event).set({ query })
 
 		const data = await db
 			.selectFrom("relations")

@@ -1,9 +1,11 @@
+import type { RequestLogger } from "evlog"
+
 import { db, type Relation } from "./db/db.ts"
 
 type Rule = `${keyof Relation}:${number}`
 const rules: Record<Rule, Rule> = {}
 
-export const updateBasedOnManualRules = async () => {
+export const updateBasedOnManualRules = async (log: RequestLogger) => {
 	const promises = Object.entries(rules).map(async ([from, to]) => {
 		const [fromSource, fromId] = from.split(":")
 		const fromSourceKey = fromSource as keyof Relation
@@ -21,12 +23,11 @@ export const updateBasedOnManualRules = async () => {
 			.executeTakeFirst()
 
 		if (!badRelation) {
-			throw new Error(`Could not find rule source for ${from}->${to as string}!!!!!`)
+			throw new Error(`Could not find rule source for ${from} -> ${to as string}`)
 		}
 
 		if (badRelation[toSourceKey] === toIdNum) {
-			// oxlint-disable-next-line no-console
-			console.warn(`${from}:${to as string} has been fixed, can be removed from manual rules.`)
+			log.warn("Manual rule no longer needed", { obsoleteRules: [{ from, to }] })
 			return
 		}
 
@@ -43,10 +44,14 @@ export const updateBasedOnManualRules = async () => {
 					.execute()
 			})
 		} catch (error) {
-			// oxlint-disable-next-line no-console
-			console.error(error)
+			log.error(error instanceof Error ? error : new Error(String(error)), {
+				stage: "manualRules",
+				failedRules: [{ from, to }],
+			})
 		}
 	})
 
-	await Promise.all(promises)
+	const results = await Promise.allSettled(promises)
+	const failure = results.find((result) => result.status === "rejected")
+	if (failure) throw failure.reason
 }

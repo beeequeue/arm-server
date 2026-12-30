@@ -1,5 +1,5 @@
-import { log } from "evlog"
-import xior, { type XiorError } from "xior"
+import { createLogger, type RequestLogger } from "evlog"
+import xior from "xior"
 import errorRetryPlugin from "xior/plugins/error-retry"
 
 import { config, Environment } from "./config.ts"
@@ -8,9 +8,6 @@ import { updateBasedOnManualRules } from "./manual-rules.ts"
 
 const http = xior.create({ responseType: "json" })
 http.plugins.use(errorRetryPlugin({ retryTimes: 5 }))
-
-const isXiorError = <T>(response: T | XiorError): response is XiorError =>
-	"stack" in (response as XiorError)
 
 type MaybeArray<T> = T | T[]
 
@@ -35,25 +32,17 @@ export type AnimeListsSchema = Array<{
 	}
 }>
 
-const fetchDatabase = async (): Promise<AnimeListsSchema | null> => {
-	const response = await http
-		.get<AnimeListsSchema>(
+const fetchDatabase = async (log: RequestLogger) => {
+	try {
+		const { data } = await http.get<AnimeListsSchema | null>(
 			"https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-mini.json",
 		)
-		.catch((error: XiorError) => error)
-
-	if (isXiorError(response)) {
-		const error = new Error("Could not fetch updated database!!", {
-			cause: response,
-		})
-
-		// oxlint-disable-next-line no-console
-		console.error(error)
-
+		if (data == null) log.warn("No database returned", { stage: "fetch" })
+		return data
+	} catch (cause) {
+		log.error(new Error("Could not fetch updated database", { cause }), { stage: "fetch" })
 		return null
 	}
-
-	return response.data
 }
 
 const badValues = ["", "unknown", "tv special"] as const
@@ -122,64 +111,70 @@ export const formatEntry = (entry: AnimeListsSchema[number]): Relation => {
 }
 
 export const updateRelations = async () => {
-	log.debug("update", `Using ${process.env.NODE_ENV!} database configuration...`)
+	const log = createLogger({ operation: "update" })
+	let stage = "fetch"
 
-	log.info("update", "Fetching updated Database...")
-	const data = await fetchDatabase()
-	log.info("update", "Fetched updated Database.")
+	try {
+		const data = await fetchDatabase(log)
+		if (data == null) return
 
-	if (data == null) {
-		log.error("update", "got no data")
-		return
-	}
+		stage = "format"
+		const formattedEntries = data
+			.map(formatEntry)
+			// oxlint-disable-next-line typescript/no-unnecessary-condition - just to be safe
+			.filter((entry) => Object.values(entry).some((value) => value != null))
 
-	log.info("update", "Formatting entries...")
-	const formattedEntries = data
-		.map(formatEntry)
-		// oxlint-disable-next-line typescript/no-unnecessary-condition - just to be safe
-		.filter((entry) => Object.values(entry).some((value) => value != null))
-	log.info("update", `Formatted entries. ${formattedEntries.length} remain.`)
+		stage = "deduplicate"
+		const goodEntries = removeDuplicates(formattedEntries)
 
-	log.info("update", `Removing duplicates.`)
-	const goodEntries = removeDuplicates(formattedEntries)
-	log.info("update", `Removed duplicates. ${goodEntries.length} remain.`)
+		log.set({
+			entries: {
+				fetched: data.length,
+				formatted: formattedEntries.length,
+				deduplicated: goodEntries.length,
+			},
+		})
 
-	if (config.NODE_ENV !== Environment.Prod) {
-		const { error } = await migrator.migrateToLatest()
-		if (error != null) {
-			throw new Error("Executing migrations failed.", { cause: error })
-		}
-	}
-
-	log.info("update", "Updating database...")
-	await db.transaction().execute(async (trx) => {
-		// Delete all existing relations
-		await trx.deleteFrom("relations").execute()
-
-		// Insert new relations in chunks of 100
-		const chunkSize = 100
-		for (let i = 0; i < goodEntries.length; i += chunkSize) {
-			const chunk = goodEntries.slice(i, i + chunkSize)
-			for (const entry of chunk) {
-				try {
-					// oxlint-disable-next-line no-await-in-loop
-					await trx.insertInto("relations").values(entry).execute()
-				} catch (error) {
-					throw new Error(`Inserting row failed.\n${JSON.stringify(entry, null, 2)}`, {
-						cause: error,
-					})
-				}
+		if (config.NODE_ENV !== Environment.Prod) {
+			stage = "migrate"
+			const { error } = await migrator.migrateToLatest()
+			if (error != null) {
+				throw new Error("Executing migrations failed.", { cause: error })
 			}
 		}
-	})
-	log.info("update", "Updated database.")
 
-	log.info("update", "Executing manual rules...")
-	await updateBasedOnManualRules()
+		stage = "write"
+		await db.transaction().execute(async (trx) => {
+			// Delete all existing relations
+			await trx.deleteFrom("relations").execute()
 
-	log.info("update", "Done.")
+			// Insert new relations in chunks of 100
+			const chunkSize = 100
+			for (let i = 0; i < goodEntries.length; i += chunkSize) {
+				const chunk = goodEntries.slice(i, i + chunkSize)
+				for (const [offset, entry] of chunk.entries()) {
+					try {
+						// oxlint-disable-next-line no-await-in-loop
+						await trx.insertInto("relations").values(entry).execute()
+					} catch (error) {
+						log.set({ failedRowIndex: i + offset })
+						throw new Error("Inserting row failed", { cause: error })
+					}
+				}
+			}
+		})
+		log.set({ entries: { written: goodEntries.length } })
 
-	if (process.argv.includes("--exit")) {
-		await db.destroy()
+		stage = "manualRules"
+		await updateBasedOnManualRules(log)
+	} catch (error) {
+		log.error(error instanceof Error ? error : new Error(String(error)), { stage })
+		throw error
+	} finally {
+		log.emit()
+
+		if (process.argv.includes("--exit")) {
+			await db.destroy()
+		}
 	}
 }

@@ -1,3 +1,4 @@
+import { useLogger } from "evlog"
 import { getValidatedQuery, H3, handleCacheHeaders, readValidatedBody } from "h3"
 
 import { db } from "../../../db/db.ts"
@@ -19,7 +20,7 @@ export const v1Routes = new H3()
 	.get("/ids", async (event) => {
 		const query = await getValidatedQuery(event, queryInputSchema)
 
-		event.context.logger.set({ query })
+		useLogger(event).set({ query })
 
 		const row = await db
 			.selectFrom("relations")
