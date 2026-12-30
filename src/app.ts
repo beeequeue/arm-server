@@ -1,7 +1,7 @@
 import { H3, type H3Event, handleCacheHeaders, handleCors, type HTTPError, redirect } from "h3"
 
 import { docsRoutes } from "./docs.ts"
-import { evlog } from "./plugins/evlog.ts"
+import { evlog, loggerOptions } from "./plugins/evlog.ts"
 import { v1Routes } from "./routes/v1/ids/handler.ts"
 import { v2Routes } from "./routes/v2/ids/handler.ts"
 import { specialRoutes } from "./routes/v2/special/handler.ts"
@@ -15,11 +15,14 @@ const handleError = (error: HTTPError, event: H3Event) => {
 		}
 	}
 
-	return createErrorJson(event, error)
+	const body = createErrorJson(event, error)
+	if (body.code) event.context.log.set({ errorCode: body.code })
+	return body
 }
 
 export const createApp = () =>
 	new H3({
+		silent: true,
 		// H3 uses the original error if the hook returns undefined.
 		onError: (error, event) => handleError(error, event) ?? "",
 		onResponse: (response) => {
@@ -27,7 +30,7 @@ export const createApp = () =>
 		},
 	})
 
-		.register(evlog({}))
+		.register(evlog(loggerOptions))
 
 		.use(async (event, next) => {
 			const response = handleCors(event, {

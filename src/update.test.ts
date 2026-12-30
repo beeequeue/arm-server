@@ -1,14 +1,27 @@
+import { initLogger, type WideEvent } from "evlog"
 import { FetchMocker, MockServer } from "mentoss"
-import { afterAll, afterEach, beforeEach, expect, it } from "vitest"
+import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest"
 
-import { db, type Relation, Source, type SourceValue } from "./db/db.ts"
+import { db, migrator, type Relation, Source, type SourceValue } from "./db/db.ts"
+import { loggerOptions } from "./plugins/evlog.ts"
 import { type AnimeListsSchema, formatEntry, removeDuplicates, updateRelations } from "./update.ts"
 
 // create a new server with the given base URL
 const server = new MockServer("https://raw.githubusercontent.com")
 const mocker = new FetchMocker({ servers: [server] })
 
+const events: WideEvent[] = []
+
 beforeEach(() => {
+	events.length = 0
+	initLogger({
+		...loggerOptions,
+		silent: true,
+		sampling: {},
+		drain: ({ event }) => {
+			events.push(event)
+		},
+	})
 	mocker.mockGlobal()
 })
 
@@ -18,6 +31,7 @@ afterEach(async () => {
 })
 
 afterAll(async () => {
+	initLogger(loggerOptions)
 	mocker.unmockGlobal()
 	await db.destroy()
 })
@@ -34,6 +48,15 @@ it("handles bad values", async () => {
 	})
 
 	await updateRelations()
+
+	expect(events).toMatchObject([
+		{
+			operation: "update",
+			level: "info",
+			entries: { fetched: 4, formatted: 4, deduplicated: 4, written: 4 },
+		},
+	])
+	expect(events[0]).not.toHaveProperty("requestLogs")
 
 	await expect(
 		db
@@ -68,6 +91,28 @@ it("handles bad values", async () => {
 		  },
 		]
 	`)
+})
+
+it("logs the failed stage once and propagates migration failures", async () => {
+	server.get("/Fribb/anime-lists/master/anime-list-mini.json", {
+		status: 200,
+		body: [{ anidb_id: 1 }],
+	})
+	vi.spyOn(migrator, "migrateToLatest").mockResolvedValueOnce({
+		error: new Error("migration failed"),
+	})
+
+	await expect(updateRelations()).rejects.toThrow("Executing migrations failed")
+	expect(events).toMatchObject([
+		{
+			operation: "update",
+			stage: "migrate",
+			level: "error",
+			entries: { fetched: 1 },
+			error: { cause: { message: "migration failed" } },
+		},
+	])
+	expect(events[0].entries).not.toHaveProperty("written")
 })
 
 it("handles duplicates", async () => {
